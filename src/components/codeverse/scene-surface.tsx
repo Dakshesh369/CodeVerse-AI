@@ -1,0 +1,9 @@
+import { lazy, Suspense, Component, useEffect, useState, type ReactNode } from 'react';
+const Scene=lazy(()=>import('./array-scene'));
+class SceneBoundary extends Component<{children:ReactNode;fallback:ReactNode},{failed:boolean}>{override state={failed:false};static getDerivedStateFromError(){return {failed:true};}override render(){return this.state.failed?this.props.fallback:this.props.children;}}
+export function SceneSurface({values,active,stack,mode,autoRotate,resetKey}:{values:number[];active:number[];stack:boolean;mode:string;autoRotate:boolean;resetKey:number}){
+ const [supported,setSupported]=useState<boolean|null>(null);const [ready,setReady]=useState(false);
+ useEffect(()=>{try{const canvas=document.createElement('canvas');const gl=canvas.getContext('webgl2');setSupported(!!gl);gl?.getExtension('WEBGL_lose_context')?.loseContext();}catch{setSupported(false);}},[]);
+ const fallback=<div className={stack?'fallback-scene stack-view':'fallback-scene'}>{!values.length?<p className="text-muted-foreground">Empty {stack?'stack':'array'} · Push a value to begin.</p>:values.map((v,i)=><div className={active.includes(i)?'fallback-cell selected':'fallback-cell'} key={i}><strong>{v}</strong><span>{stack&&i===values.length-1?'TOP':`[${i}]`}</span></div>)}</div>;
+ return <div className="scene-surface" data-testid="scene-surface" data-scene-ready={ready||mode==='2d'||supported===false?'true':'false'}>{mode==='2d'||supported===false?fallback:supported===null?<div className="scene-loading">Preparing visualization…</div>:<SceneBoundary fallback={fallback}><Suspense fallback={<div className="scene-loading">Loading 3D scene…</div>}><Scene key={resetKey} values={values} active={active} stack={stack} autoRotate={autoRotate} onReady={()=>setReady(true)}/></Suspense></SceneBoundary>}{supported===false&&mode!=='2d'&&<div className="scene-fallback-note">WebGL unavailable · Showing the interactive 2D fallback</div>}</div>;
+}

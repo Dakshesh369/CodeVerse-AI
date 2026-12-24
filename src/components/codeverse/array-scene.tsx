@@ -1,0 +1,12 @@
+import { Canvas, useFrame } from '@react-three/fiber';
+import { OrbitControls, RoundedBox, Edges, Html } from '@react-three/drei';
+import { useRef } from 'react';
+import type { Mesh } from 'three';
+interface Props { values:number[];active:number[];stack:boolean;autoRotate:boolean;onReady:()=>void }
+function Cell({value,index,count,selected,stack}:{value:number;index:number;count:number;selected:boolean;stack:boolean}){
+ const ref=useRef<Mesh>(null);const target=stack?[0,index*.66-(count-1)*.33,0]:[(index-(count-1)/2)*1.08,selected?.22:0,0];
+ useFrame((_,delta)=>{if(ref.current)ref.current.position.y+=( (target[1]??0)-ref.current.position.y)*Math.min(1,delta*8);});
+ return <RoundedBox ref={ref} args={[stack?1.7:.94,stack?.55:.94,.94]} radius={.06} smoothness={3} position={[target[0]??0,target[1]??0,target[2]??0]}><meshStandardMaterial color={selected?'#165e72':stack?'#242244':'#133449'} metalness={.35} roughness={.25} transparent opacity={.86} emissive={selected?'#00bfff':stack?'#6c63ff':'#00ffff'} emissiveIntensity={selected?.45:.06}/><Edges color={selected?'#7df9ff':stack?'#817bff':'#00b7cf'}/><Html position={[0,0,.49]} center transform distanceFactor={5} style={{pointerEvents:'none'}}><span className="scene-value">{value}</span></Html>{!stack&&<Html position={[0,-.83,0]} center style={{pointerEvents:'none'}}><span className="scene-index">[{index}]</span></Html>}</RoundedBox>;
+}
+function Ready({onReady}:{onReady:()=>void}){const sent=useRef(false);useFrame(()=>{if(!sent.current){sent.current=true;onReady();}});return null;}
+export default function ArrayScene({values,active,stack,autoRotate,onReady}:Props){const distance=Math.max(7,values.length*1.15);return <Canvas dpr={[1,1.5]} camera={{position:[distance*.4,stack?3:4,distance],fov:42,near:.1,far:100}} gl={{antialias:true,alpha:true}}><ambientLight intensity={.65}/><directionalLight position={[5,8,6]} intensity={2}/><pointLight position={[-4,2,-3]} intensity={8} color="#6c63ff"/><group>{values.map((value,index)=><Cell key={index} value={value} index={index} count={values.length} selected={active.includes(index)} stack={stack}/>)}</group><gridHelper args={[40,40,'#1f4055','#112438']} position={[0,stack?-values.length*.33-.4:-1.2,0]}/><OrbitControls makeDefault autoRotate={autoRotate} autoRotateSpeed={.7} enableDamping dampingFactor={.08} minDistance={3} maxDistance={40} zoomSpeed={.45}/><Ready onReady={onReady}/></Canvas>;}
