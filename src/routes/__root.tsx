@@ -85,6 +85,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "CodeVerse AI" },
       { name: "description", content: "Learn DSA through hands-on code, interactive 3D visualizations, and a demo AI tutor." },
       { name: "author", content: "CodeVerse AI" },
+      { name: "google-site-verification", content: "96HmSaVIT6-OT8TSIqpWBWMeUCP5Ck4cnAtKINTplxY" },
       { property: "og:title", content: "CodeVerse AI" },
       { property: "og:description", content: "Learn DSA through hands-on code, interactive 3D visualizations, and a demo AI tutor." },
       { property: "og:type", content: "website" },
