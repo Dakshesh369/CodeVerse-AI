@@ -89,7 +89,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: "CodeVerse AI" },
       { property: "og:description", content: "Learn DSA through hands-on code, interactive 3D visualizations, and a demo AI tutor." },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://codeverse-ai-nine.vercel.app/" },
       { property: "og:image", content: "https://codeverse-ai-nine.vercel.app/og-codeverse.svg" },
       { name: "twitter:image", content: "https://codeverse-ai-nine.vercel.app/og-codeverse.svg" },
       { name: "twitter:card", content: "summary_large_image" },
